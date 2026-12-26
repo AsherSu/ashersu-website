@@ -1,0 +1,69 @@
+baseURL = "https://ashersu.cn/"
+locale = "zh-CN"
+title = "AsherSu的博客"
+theme = "hugo-theme-stack"
+defaultContentLanguage = "zh"
+defaultContentLanguageInSubdir = false
+hasCJKLanguage = true
+enableRobotsTXT = true
+
+[languages]
+    [languages.zh]
+        locale = "zh-CN"
+        label = "简体中文"
+        title = "AsherSu的博客"
+        weight = 1
+
+        [languages.zh.params.sidebar]
+            subtitle = "记录技术、项目与思考"
+
+    [languages.en]
+        locale = "en-US"
+        label = "English"
+        title = "AsherSu's Blog"
+        weight = 2
+
+        [languages.en.params.sidebar]
+            subtitle = "Notes on software engineering, projects, and ideas"
+
+        [languages.en.params.dateFormat]
+            published = "Jan 2, 2006"
+            lastUpdated = "Jan 2, 2006"
+
+[pagination]
+    pagerSize = 10
+
+[permalinks]
+    posts = "/posts/:contentbasename/"
+    page = "/:slug/"
+
+[markup]
+    [markup.goldmark]
+        [markup.goldmark.renderer]
+            unsafe = false
+
+    [markup.tableOfContents]
+        startLevel = 2
+        endLevel = 4
+        ordered = true
+
+    [markup.highlight]
+        noClasses = false
+        codeFences = true
+        guessSyntax = true
+        lineNos = true
+        lineNumbersInTable = true
+        tabWidth = 4
+
+[related]
+    includeNewer = true
+    threshold = 60
+    toLower = false
+
+    [[related.indices]]
+        name = "tags"
+        weight = 100
+
+    [[related.indices]]
+        name = "categories"
+        weight = 200

@@ -1,0 +1,79 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>每笔订单的成功支付总额 · 逻辑执行顺序</title><style>body{--viz-series-1:#2563ad;margin:5vh auto;padding:0 4%;max-width:950px;color:#223144;font:16px/1.7 system-ui}button,select{font:inherit;padding:.25em .6em;margin:.2em 0;border-radius:.4em;border:1px solid #abc;background:white}button:enabled{cursor:pointer;color:#245797}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid #dae2ea;padding:.25em}.text-small{margin:1em 0}.msCode{background:#f3f7fa;padding:1em}.msMeta{color:#27528a}</style><body><div id="mysql-logical-steps">
+  <style>
+    #mysql-logical-steps .msTitle {padding-right:92px;margin-bottom:12px}
+    #mysql-logical-steps .msGroup {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:14px;margin:12px 0;align-items:start}
+    #mysql-logical-steps .msCode {font: 12px/1.65 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+    #mysql-logical-steps .msLine {padding:4px 8px;border-left:3px solid transparent}
+    #mysql-logical-steps .msOn {border-color:var(--viz-series-1);background:color-mix(in srgb,var(--viz-series-1) 14%,transparent)}
+    #mysql-logical-steps .msResult {min-width:0}
+    #mysql-logical-steps .msMeta {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:5px 0}
+    @media(max-width:590px){#mysql-logical-steps .msGroup{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <h3 class="msTitle">每笔订单的成功支付总额 · 逻辑执行顺序</h3>
+  <div class="viz-controls">
+    <button type="button" class="btn" id="sql-back">上一步</button>
+    <select aria-label="查询阶段" class="form-select" id="sql-stage"></select>
+    <button type="button" class="btn btn-primary" id="sql-next">下一步</button>
+  </div>
+  <div class="msGroup">
+    <div class="msCode" id="sql-lines"></div>
+    <div aria-live="polite" class="msResult">
+      <div class="msMeta"><strong id="sql-op"></strong><span class="tabular-nums" id="sql-rows"></span></div>
+      <table class="table table-sm" aria-label="当前阶段的逻辑结果" id="sql-result"></table>
+    </div>
+  </div>
+  <div class="text-small" id="sql-note"></div>
+</div>
+<script>
+(()=>{
+ const root=document.getElementById('mysql-logical-steps');
+ const get=id=>root.querySelector('#sql-'+id);
+ const orders=[[1,100],[2,200],[3,100],[4,100],[5,100]];
+ const pay=[[101,1,1,80],[102,1,1,120],[103,2,1,900],[104,3,0,300],[105,3,1,300],[106,4,1,60],[107,5,0,500]];
+ const join=orders.flatMap(([id,c])=>pay.filter(p=>p[1]===id).map(([pid,k,s,v])=>[id,c,pid,s,v]));
+ const filtered=join.filter(r=>r[1]===100&&r[3]===1);
+ const groups=[...new Set(filtered.map(r=>r[0]))].map(id=>{
+   const values=filtered.filter(r=>r[0]===id).map(r=>r[4]);
+   return [id,values.join(' + '),values.reduce((a,b)=>a+b,0)];
+ });
+ const valid=groups.filter(r=>r[2]>=100);
+ const chosen=valid.map(r=>[r[0],r[2]]);
+ const ordered=chosen.slice().sort((a,b)=>b[1]-a[1]||a[0]-b[0]);
+ const j=['订单','公司','支付','状态','金额'],g=['订单','组内金额','SUM'],s=['id','paid'];
+ const steps=[
+ ['FROM','订单来源',['订单','公司'],orders,'5 笔订单，另有 7 条支付记录'],
+ ['JOIN ON','按订单号匹配',j,join,'订单 1 和 3 各匹配两条支付记录'],
+ ['WHERE','过滤明细',j,filtered,'保留公司 100 且支付状态为 1 的明细'],
+ ['GROUP BY','按订单汇总',g,groups,'同一订单的两笔成功支付相加，80 + 120 = 200'],
+ ['HAVING','过滤分组',g,valid,'订单 4 的合计为 60，低于 100'],
+ ['SELECT','选取结果列',s,chosen,'订单号与合计金额，合计列命名为 paid'],
+ ['ORDER BY','按合计降序',s,ordered,'金额相同时按订单号升序'],
+ ['LIMIT','保留首行',s,ordered.slice(0,1),'成功支付总额最高的订单']];
+ const code=[[5,'SELECT o.id, SUM(p.amount) AS paid'],[0,'FROM orders o'],[1,'JOIN payment p ON p.order_id = o.id'],[2,'WHERE o.company_id = 100 AND p.status = 1'],[3,'GROUP BY o.id'],[4,'HAVING SUM(p.amount) >= 100'],[6,'ORDER BY paid DESC, o.id'],[7,'LIMIT 1;']];
+ const stage=get('stage');
+ steps.forEach((r,i)=>stage.add(new Option((i+1)+' · '+r[0],i)));
+ const el=(tag,value)=>{const e=document.createElement(tag);e.textContent=value;return e};
+ const lines=code.map(([n,line])=>{const e=el('div',line);get('lines').append(e);return [n,e]});
+ let at=1;
+ function render(n,save=false){
+   at=Number.isInteger(n)&&n>=0&&n<steps.length?n:1;
+   const [key,op,heads,rows,note]=steps[at];
+   stage.value=String(at);get('back').disabled=at===0;get('next').disabled=at===7;
+   lines.forEach(([k,e])=>e.className='msLine'+(k===at?' msOn':''));
+   get('op').textContent=op;get('note').textContent=note;
+   get('rows').textContent=(at?steps[at-1][3].length+' → ':'')+rows.length+' 行';
+   const table=get('result');table.replaceChildren();
+   const tr=table.createTHead().insertRow();
+   heads.forEach(h=>{const e=el('th',h);e.scope='col';e.className='text-end';tr.append(e)});
+   const body=table.createTBody();
+   rows.forEach(row=>{const r=body.insertRow();row.forEach(x=>{const cell=r.insertCell();cell.textContent=x;cell.className='text-end'})});
+
+ }
+ get('back').onclick=()=>render(at-1,true);
+ get('next').onclick=()=>render(at+1,true);
+ stage.onchange=()=>render(Number(stage.value),true);
+ render(at);
+
+
+})();
+</script></body></html>

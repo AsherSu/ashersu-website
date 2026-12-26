@@ -1,0 +1,45 @@
+{{ define "main" }}
+    {{- $site := .Site -}}
+    {{- $featuredPages := slice -}}
+
+    {{- range hugo.Data.featured_articles -}}
+        {{- with $site.GetPage .path -}}
+            {{- $featuredPages = $featuredPages | append . -}}
+        {{- end -}}
+    {{- end -}}
+
+    {{- if eq (len $featuredPages) 0 -}}
+        {{- $featuredPages = first 6 (where .Site.RegularPages "Type" "in" .Site.Params.mainSections) -}}
+    {{- end -}}
+
+    <section class="home-featured">
+        <header class="home-featured__header">
+            <div>
+                <span class="home-featured__label">{{ T "homeFeaturedLabel" }}</span>
+                <h1 class="home-featured__title">{{ T "homeFeaturedTitle" }}</h1>
+                <p class="home-featured__description">
+                    {{ T "homeFeaturedDescription" }}
+                </p>
+            </div>
+
+            {{- with .Site.GetPage "/posts" }}
+            <a class="home-featured__more" href="{{ .RelPermalink }}">
+                <span>{{ T "homeViewAll" }}</span>
+                {{ partial "helper/icon" "chevron-right" }}
+            </a>
+            {{- end }}
+        </header>
+
+        <div class="article-list">
+            {{- range $featuredPages -}}
+                {{ partial "article-list/default" . }}
+            {{- end -}}
+        </div>
+    </section>
+
+    {{ partialCached "footer/footer" . }}
+{{ end }}
+
+{{ define "right-sidebar" }}
+    {{ partial "sidebar/right.html" (dict "Context" . "Scope" "homepage") }}
+{{ end }}

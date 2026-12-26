@@ -1,0 +1,12 @@
+# Copy an item and update its fields to add another project card.
+- name: "Spring Framework"
+  repository: "AsherSu/spring-framework"
+  description: "A Spring Framework source repository for studying core framework design and implementation."
+  language: "Java"
+  url: "https://github.com/AsherSu/spring-framework"
+
+- name: "Deployment Documentation"
+  repository: "AsherSu/deploy-docs"
+  description: "Deployment procedures, environment configuration, and operations notes."
+  language: "Markdown"
+  url: "https://github.com/AsherSu/deploy-docs"

@@ -1,0 +1,12 @@
+# Copy an item and update its fields to add another project card.
+- name: "Spring Framework"
+  repository: "AsherSu/spring-framework"
+  description: "Spring Framework 源码仓库，用于学习核心框架设计与实现。"
+  language: "Java"
+  url: "https://github.com/AsherSu/spring-framework"
+
+- name: "部署文档"
+  repository: "AsherSu/deploy-docs"
+  description: "汇总部署流程、环境配置与运维实践的文档仓库。"
+  language: "Markdown"
+  url: "https://github.com/AsherSu/deploy-docs"

@@ -1,0 +1,11 @@
+[homeFeaturedLabel]
+other = "精选内容"
+
+[homeFeaturedTitle]
+other = "热门文章"
+
+[homeFeaturedDescription]
+other = "Java 后端、分布式系统、支付系统与无人机航线规划的实践总结。"
+
+[homeViewAll]
+other = "查看全部文章"

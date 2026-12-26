@@ -1,0 +1,142 @@
+{{- $projects := index hugo.Data.projects .Page.Language.Lang -}}
+
+<div class="project-grid">
+    {{- range $projects }}
+    <a class="project-card" href="{{ .url }}" target="_blank" rel="noopener noreferrer">
+        <div class="project-card__header">
+            <span class="project-card__icon" aria-hidden="true">
+                {{ partial "helper/icon" "brand-github" }}
+            </span>
+            <h2 class="project-card__title">{{ .name }}</h2>
+            <span class="project-card__link-icon" aria-hidden="true">
+                {{ partial "helper/icon" "link" }}
+            </span>
+        </div>
+
+        <p class="project-card__description">{{ .description }}</p>
+
+        <div class="project-card__meta">
+            {{- with .language }}
+            <span class="project-card__language">
+                <span class="project-card__language-dot"></span>
+                {{ . }}
+            </span>
+            {{- end }}
+            <span class="project-card__repository">{{ .repository }}</span>
+        </div>
+    </a>
+    {{- end }}
+</div>
+
+<style>
+    .project-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 18px;
+        margin-top: 8px;
+    }
+
+    .project-card {
+        display: flex;
+        min-height: 180px;
+        flex-direction: column;
+        padding: 20px;
+        color: var(--card-text-color-main) !important;
+        text-decoration: none !important;
+        background: var(--card-background);
+        border: 1px solid var(--card-separator-color);
+        border-radius: 8px;
+        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
+    }
+
+    .project-card:hover,
+    .project-card:focus-visible {
+        border-color: var(--accent-color);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+        transform: translateY(-2px);
+    }
+
+    .project-card:focus-visible {
+        outline: 2px solid var(--accent-color);
+        outline-offset: 3px;
+    }
+
+    .project-card__header {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) 18px;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .project-card__icon,
+    .project-card__link-icon {
+        display: inline-flex;
+        color: var(--card-text-color-secondary);
+    }
+
+    .project-card__icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .project-card__link-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .project-card__title {
+        min-width: 0;
+        margin: 0 !important;
+        overflow-wrap: anywhere;
+        font-size: 1.8rem;
+        line-height: 1.3;
+        border: 0 !important;
+    }
+
+    .project-card__description {
+        margin: 18px 0 !important;
+        color: var(--card-text-color-secondary);
+        font-size: 1.45rem;
+        line-height: 1.6;
+    }
+
+    .project-card__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        margin-top: auto;
+        color: var(--card-text-color-tertiary);
+        font-size: 1.3rem;
+    }
+
+    .project-card__language {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .project-card__language-dot {
+        width: 10px;
+        height: 10px;
+        flex: 0 0 10px;
+        background: #b07219;
+        border-radius: 50%;
+    }
+
+    .project-card__repository {
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 480px) {
+        .project-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .project-card {
+            min-height: 164px;
+            padding: 18px;
+        }
+    }
+</style>

@@ -1,0 +1,11 @@
+[homeFeaturedLabel]
+other = "Featured"
+
+[homeFeaturedTitle]
+other = "Popular Articles"
+
+[homeFeaturedDescription]
+other = "Practical notes on Java backend development, distributed systems, payment platforms, and UAV route planning."
+
+[homeViewAll]
+other = "View all articles"
