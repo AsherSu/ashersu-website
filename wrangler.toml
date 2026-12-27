@@ -7,3 +7,11 @@ command = "npm install && npm run build"
 [assets]
 directory = "public"
 not_found_handling = "404-page"
+
+[[routes]]
+pattern = "ashersu.cn/*"
+zone_name = "ashersu.cn"
+
+[[routes]]
+pattern = "www.ashersu.cn/*"
+zone_name = "ashersu.cn"
