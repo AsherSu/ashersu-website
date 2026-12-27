@@ -4,3 +4,6 @@ resources/
 
 # Hugo build lock
 .hugo_build.lock
+
+# Node dependencies used to provide Dart Sass for Hugo
+node_modules/
